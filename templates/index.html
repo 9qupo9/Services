@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.PageTitle}} - Story Node Tools</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="nav-container">
+        <div class="nav-dropdown" id="navDropdown">
+            <div class="nav-button" onclick="toggleNav()">
+                <span class="nav-icon">{{if eq .CurrentPage "api-sync"}}⚙️{{else if eq .CurrentPage "installation"}}📌{{else if eq .CurrentPage "upgrade"}}🔄{{else if eq .CurrentPage "cheat-sheet"}}📝{{end}}</span>
+                <span>{{.PageTitle}}</span>
+                <span class="nav-arrow">▼</span>
+            </div>
+            <div class="nav-menu">
+                <a href="/api-sync" class="nav-item {{if eq .CurrentPage "api-sync"}}active{{end}}">
+                    <span class="nav-icon">⚙️</span>
+                    <span>API & Sync</span>
+                </a>
+                <a href="/installation" class="nav-item {{if eq .CurrentPage "installation"}}active{{end}}">
+                    <span class="nav-icon">📌</span>
+                    <span>Installation</span>
+                </a>
+                <a href="/upgrade" class="nav-item {{if eq .CurrentPage "upgrade"}}active{{end}}">
+                    <span class="nav-icon">🔄</span>
+                    <span>Upgrade</span>
+                </a>
+                <a href="/cheat-sheet" class="nav-item {{if eq .CurrentPage "cheat-sheet"}}active{{end}}">
+                    <span class="nav-icon">📝</span>
+                    <span>Cheat Sheet</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        {{range $blockIndex, $block := .Blocks}}
+        <div class="block">
+            <div class="block-header">
+                <span class="block-title">{{$block.MainTitle}}</span>
+            </div>
+            <div class="block-content">
+                {{if and (eq $.CurrentPage "api-sync") (eq $blockIndex 0)}}
+                    <div class="sections-container">
+                        {{range $i, $section := $block.Sections}}
+                            <div class="section-column">
+                                {{if ne $section.Title ""}}
+                                    <div class="section-title">{{$section.Title}}</div>
+                                    <br>
+                                {{end}}
+                                {{range $section.Endpoints}}
+                                    <div class="api-line">
+                                        {{if ne .Label ""}}
+                                            <div class="api-label">{{.Label}}</div>
+                                        {{end}}
+                                        {{if ne .URL ""}}
+                                            <div class="api-content">
+                                                <span class="api-url">{{.URL}}</span>
+                                                <span class="copy-icon" onclick="copyText('{{.URL}}')">📋</span>
+                                            </div>
+                                        {{end}}
+                                        {{if ne .Command ""}}
+                                            {{if gt (len .Command) 60}}
+                                                <div class="scrollable-content">
+                                                    <div class="scrollable-text">
+                                                        <span class="api-url">{{.Command}}</span>
+                                                    </div>
+                                                    <span class="scrollable-copy-btn" onclick="copyText('{{.Command}}')">📋</span>
+                                                </div>
+                                            {{else}}
+                                                <div class="api-content">
+                                                    <span class="api-url">{{.Command}}</span>
+                                                    <span class="copy-icon" onclick="copyText('{{.Command}}')">📋</span>
+                                                </div>
+                                            {{end}}
+                                        {{end}}
+                                        {{if ne .Description ""}}
+                                            <div class="api-content">
+                                                <span class="api-url">{{.Description}}</span>
+                                            </div>
+                                        {{end}}
+                                    </div>
+                                    <br>
+                                {{end}}
+                            </div>
+                        {{end}}
+                    </div>
+                {{else if or (and (eq $.CurrentPage "api-sync") (ge $blockIndex 2)) (eq $.CurrentPage "installation")}}
+                    {{range $section := $block.Sections}}
+                        {{range $section.Endpoints}}
+                            {{if ne .Command ""}}
+                                <div class="snapshot-scrollable">
+                                    <div class="scrollable-text">
+                                        <span class="api-url">{{trimSpace .Command}}</span>
+                                    </div>
+                                    <span class="scrollable-copy-btn" onclick="copyText('{{.Command}}')">📋</span>
+                                </div>
+                            {{end}}
+                        {{end}}
+                    {{end}}
+                {{else if eq $.CurrentPage "upgrade"}}
+                    {{range $section := $block.Sections}}
+                        {{if ne $section.Title ""}}
+                            <div class="section-title">{{$section.Title}}</div>
+                        {{end}}
+                        {{range $section.Endpoints}}
+                            {{if ne .Command ""}}
+                                <div class="snapshot-scrollable">
+                                    <div class="scrollable-text">
+                                        <span class="api-url">{{trimSpace .Command}}</span>
+                                    </div>
+                                    <span class="scrollable-copy-btn" onclick="copyText('{{.Command}}')">📋</span>
+                                </div>
+                            {{end}}
+                        {{end}}
+                    {{end}}
+                {{else}}
+                    {{range $i, $section := $block.Sections}}
+                        {{if ne $section.Title ""}}
+                            {{if eq $i 0}}
+                                <div class="section-title">{{$section.Title}}</div>
+                                <br>
+                            {{end}}
+                        {{end}}
+                        {{range $section.Endpoints}}
+                            <div class="api-line">
+                                {{if ne .Label ""}}
+                                    <div class="api-label">{{.Label}}</div>
+                                {{end}}
+                                {{if ne .URL ""}}
+                                    <div class="api-content">
+                                        <span class="api-url">{{.URL}}</span>
+                                        <span class="copy-icon" onclick="copyText('{{.URL}}')">📋</span>
+                                    </div>
+                                {{end}}
+                                {{if ne .Command ""}}
+                                    {{if gt (len .Command) 60}}
+                                        <div class="scrollable-content">
+                                            <div class="scrollable-text">
+                                                <span class="api-url">{{.Command}}</span>
+                                            </div>
+                                            <span class="scrollable-copy-btn" onclick="copyText('{{.Command}}')">📋</span>
+                                        </div>
+                                    {{else}}
+                                        <div class="api-content">
+                                            <span class="api-url">{{.Command}}</span>
+                                            <span class="copy-icon" onclick="copyText('{{.Command}}')">📋</span>
+                                        </div>
+                                    {{end}}
+                                {{end}}
+                                {{if ne .Description ""}}
+                                    <div class="api-content">
+                                        <span class="api-url">{{.Description}}</span>
+                                    </div>
+                                {{end}}
+                            </div>
+                            <br>
+                        {{end}}
+                    {{end}}
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+    </div>
+
+    <div class="copied-notification" id="notification">
+        Скопировано в буфер обмена!
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
